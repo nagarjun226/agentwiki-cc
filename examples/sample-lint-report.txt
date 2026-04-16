@@ -1,0 +1,19 @@
+AgentWiki Lint Report — myproject
+Generated: 2026-04-15T10:32:00Z
+
+ERRORS (2)
+  missing_overview: No overview page found. Create a page with type: overview.
+  dead_link: modules/auth.md → decisions/old-auth-design.md (file not found)
+
+WARNINGS (3)
+  staleness: modules/legacy-auth.md (status: stale)
+  staleness: runbooks/old-deploy.md (source changed 2026-04-10, last_reviewed 2026-03-28)
+  thin_page: concepts/jwt-basics.md (47 words — minimum is 100)
+
+INFO (2)
+  orphan: how-to/manual-token-reset.md (no pages link to it)
+  behavioral_link_suggestion: modules/session-manager.md ↔ gotchas/token-refresh-race.md
+    (co-access weight: 0.82, but no related: link exists)
+
+Summary: 7 issues (2 errors, 3 warnings, 2 info)
+Run `agentwiki worker run` to queue fixes, or edit pages directly.

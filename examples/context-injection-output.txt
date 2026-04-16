@@ -1,0 +1,16 @@
+━━━ AgentWiki: myproject ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Task hint: fix/auth-overhaul
+
+★ HIGH   decisions/auth-approach.md                (weight: 0.92)
+★ PIN    overview.md                               (weight: 0.10)
+★ HIGH   modules/session-manager.md               (weight: 0.87)
+  MED    patterns/retry-logic.md                  (weight: 0.54)
+  MED    gotchas/token-refresh-race.md            (weight: 0.48)
+⚠ STALE  modules/legacy-auth.md                  (weight: 0.31)
+  LOW    runbooks/deploy-checklist.md             (weight: 0.19)
+  LOW    concepts/jwt-validation.md               (weight: 0.12)
+
+→ PATH  auth-approach → session-manager → token-refresh   (weight: 0.76)
+
+agentwiki show <page> · agentwiki query "<q>" · agentwiki list
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

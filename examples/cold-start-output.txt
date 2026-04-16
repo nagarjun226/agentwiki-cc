@@ -1,0 +1,12 @@
+━━━ AgentWiki: myproject (building) ━━━━━━━━━━━━━━━━━━━━━━
+
+Wiki is still building (3 pages so far).
+Run `agentwiki worker run` to process the queue.
+
+Pages available:
+  overview.md
+  modules/auth.md
+  decisions/stack-choice.md
+
+agentwiki ingest · agentwiki worker run · agentwiki list
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

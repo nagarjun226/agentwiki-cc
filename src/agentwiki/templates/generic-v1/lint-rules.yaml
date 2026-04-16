@@ -1,0 +1,37 @@
+# Lint rules for generic-v1 wiki template
+# All rules are enabled by default with sensible thresholds.
+
+rules:
+  missing_overview:
+    enabled: true
+    severity: error
+
+  staleness:
+    enabled: true
+    severity: warning
+
+  dead_links:
+    enabled: true
+    severity: error
+
+  thin_pages:
+    enabled: true
+    min_words: 50      # generic wikis tolerate shorter pages
+    severity: info
+
+  orphans:
+    enabled: true
+    severity: info
+
+  coverage_gaps:
+    enabled: false     # only meaningful for codebase wikis with source directories
+
+  high_weight_stale:
+    enabled: true
+    weight_threshold: 0.7
+    severity: error
+
+  behavioral_link_suggestion:
+    enabled: true
+    weight_threshold: 0.6
+    severity: info

@@ -1,0 +1,44 @@
+rules:
+  staleness:
+    enabled: true
+    description: "Flag pages where source files changed after last review"
+    severity: warning
+
+  orphans:
+    enabled: true
+    description: "Flag pages with no inbound links from other pages"
+    severity: info
+
+  coverage_gaps:
+    enabled: true
+    description: "Flag source files/directories with no corresponding wiki page"
+    severity: warning
+    min_file_size: 50  # lines — skip trivial files
+
+  dead_links:
+    enabled: true
+    description: "Flag related: entries pointing to non-existent pages"
+    severity: error
+
+  missing_overview:
+    enabled: true
+    description: "Error if no overview.md exists"
+    severity: error
+
+  thin_pages:
+    enabled: true
+    description: "Flag pages with fewer than 100 words"
+    severity: info
+    min_words: 100
+
+  high_weight_stale:
+    enabled: true
+    description: "Flag stale pages with high access weight (priority fix)"
+    severity: error
+    weight_threshold: 0.7
+
+  behavioral_link_suggestion:
+    enabled: true
+    description: "Suggest structural links where strong behavioral edges exist"
+    severity: info
+    co_access_threshold: 0.6
