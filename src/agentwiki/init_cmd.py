@@ -324,6 +324,18 @@ def _register_hooks() -> None:
     hook_cmd_ctx = f"{hook_script} context"
     hook_cmd_stop = f"{hook_script} session-end $SESSION_ID"
 
+    def _entry(cmd: str) -> dict:
+        return {"hooks": [{"type": "command", "command": cmd, "timeout": 5000}]}
+
+    def _has_cmd(entries: list, cmd: str) -> bool:
+        for e in entries:
+            if not isinstance(e, dict):
+                continue
+            for h in e.get("hooks", []) or []:
+                if isinstance(h, dict) and h.get("command") == cmd:
+                    return True
+        return False
+
     for settings_path in CLAUDE_SETTINGS_PATHS:
         if settings_path.exists():
             try:
@@ -335,15 +347,13 @@ def _register_hooks() -> None:
 
             # SessionStart
             ss_hooks = hooks.setdefault("SessionStart", [])
-            if not any(h.get("command") == hook_cmd_ctx for h in ss_hooks if isinstance(h, dict)):
-                ss_hooks.append({"command": hook_cmd_ctx, "timeout": 5000})
+            if not _has_cmd(ss_hooks, hook_cmd_ctx):
+                ss_hooks.append(_entry(hook_cmd_ctx))
 
             # Stop
             stop_hooks = hooks.setdefault("Stop", [])
-            if not any(
-                h.get("command") == hook_cmd_stop for h in stop_hooks if isinstance(h, dict)
-            ):
-                stop_hooks.append({"command": hook_cmd_stop, "timeout": 5000})
+            if not _has_cmd(stop_hooks, hook_cmd_stop):
+                stop_hooks.append(_entry(hook_cmd_stop))
 
             settings_path.write_text(json.dumps(data, indent=2))
             return
@@ -353,8 +363,8 @@ def _register_hooks() -> None:
     default.parent.mkdir(parents=True, exist_ok=True)
     data = {
         "hooks": {
-            "SessionStart": [{"command": hook_cmd_ctx, "timeout": 5000}],
-            "Stop": [{"command": hook_cmd_stop, "timeout": 5000}],
+            "SessionStart": [_entry(hook_cmd_ctx)],
+            "Stop": [_entry(hook_cmd_stop)],
         }
     }
     default.write_text(json.dumps(data, indent=2))

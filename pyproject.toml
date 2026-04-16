@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentwiki-cc"
-version = "0.1.1"
+version = "0.1.2"
 description = "Agent-maintained wiki system for Claude Code — knowledge that compounds across sessions"
 readme = "README.md"
 requires-python = ">=3.11"

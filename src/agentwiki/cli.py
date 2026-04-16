@@ -114,13 +114,18 @@ def hooks_uninstall() -> None:
         except Exception:
             continue
         hooks_data = data.get("hooks", {})
+
+        def _entry_matches(entry: dict) -> bool:
+            # New nested schema: {"hooks": [{"type":..., "command":...}, ...]}
+            for h in entry.get("hooks", []) or []:
+                if isinstance(h, dict) and hook_script_name in h.get("command", ""):
+                    return True
+            # Legacy flat schema: {"command":..., "timeout":...}
+            return hook_script_name in entry.get("command", "")
+
         for hook_key in ("SessionStart", "Stop"):
             before = hooks_data.get(hook_key, [])
-            after = [
-                h
-                for h in before
-                if isinstance(h, dict) and hook_script_name not in h.get("command", "")
-            ]
+            after = [h for h in before if not (isinstance(h, dict) and _entry_matches(h))]
             if len(after) < len(before):
                 hooks_data[hook_key] = after
                 removed = True
@@ -1519,14 +1524,22 @@ def doctor(as_json: bool) -> None:
                 sdata = json.loads(sp.read_text())
                 session_start_hooks = sdata.get("hooks", {}).get("SessionStart", [])
                 stop_hooks = sdata.get("hooks", {}).get("Stop", [])
-                has_start = any(
-                    "agentwiki" in h.get("command", "")
-                    for h in session_start_hooks
-                    if isinstance(h, dict)
-                )
-                has_stop = any(
-                    "agentwiki" in h.get("command", "") for h in stop_hooks if isinstance(h, dict)
-                )
+
+                def _has_agentwiki(entries: list) -> bool:
+                    for e in entries:
+                        if not isinstance(e, dict):
+                            continue
+                        # New nested schema
+                        for h in e.get("hooks", []) or []:
+                            if isinstance(h, dict) and "agentwiki" in h.get("command", ""):
+                                return True
+                        # Legacy flat schema
+                        if "agentwiki" in e.get("command", ""):
+                            return True
+                    return False
+
+                has_start = _has_agentwiki(session_start_hooks)
+                has_stop = _has_agentwiki(stop_hooks)
                 if has_start and has_stop:
                     hooks_ok = True
                     hooks_detail = f"SessionStart + Stop hooks installed ({sp.name})"

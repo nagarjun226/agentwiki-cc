@@ -7,6 +7,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [0.1.2] - 2026-04-16
+
+### Fixed
+- Hook registration in `agentwiki init` / `agentwiki hooks install` now emits the
+  correct Claude Code hook schema (`{"hooks": [{"type": "command", ...}]}`)
+  instead of the legacy flat `{"command": ..., "timeout": ...}` shape. The old
+  shape caused Claude Code to fail loading `settings.json` entirely with
+  "hooks: Expected array, but received undefined"
+- `agentwiki hooks uninstall` and `agentwiki doctor` now recognise both the
+  legacy flat schema and the new nested schema when scanning `settings.json`,
+  so uninstall cleans up old installs correctly and doctor reports accurately
+
+---
+
 ## [0.1.1] - 2026-04-16
 
 ### Fixed
