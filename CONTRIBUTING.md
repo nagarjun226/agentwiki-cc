@@ -4,45 +4,51 @@ Thank you for your interest in contributing! This document covers how to set up 
 
 ## Development Setup
 
-**Requirements**: Python 3.11+ (pyenv recommended), Git
+**Requirements**: Python 3.11+, Git
 
 ```bash
 # Clone the repo
 git clone https://github.com/nativeagents/agentwiki-cc
 cd agentwiki-cc
 
-# Install in editable mode with dev dependencies
+# Create a venv (uv recommended)
+uv venv .venv && source .venv/bin/activate
+uv pip install -e ../nativeagents-sdk-py  # not yet on PyPI
+uv pip install -e ".[dev]"
+
+# Or with plain pip
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ../nativeagents-sdk-py
 pip install -e ".[dev]"
 
 # Verify
-pytest
+.venv/bin/python -m pytest tests/ -v
 ```
 
-If you use pyenv:
-
-```bash
-pyenv install 3.11.0
-pyenv local 3.11.0
-pip install -e ".[dev]"
-```
+> **macOS note**: macOS may ship an externally-managed Python that blocks `pip`. Use [pyenv](https://github.com/pyenv/pyenv) or [uv](https://github.com/astral-sh/uv) to manage a standalone Python 3.11:
+> ```bash
+> pyenv install 3.11.0 && pyenv local 3.11.0
+> ```
 
 ## Running Tests
 
 ```bash
-# All tests
-pytest
+# All tests (use venv Python to pick up editable install)
+.venv/bin/python -m pytest tests/ -v
 
 # With coverage report
-pytest --cov=agentwiki --cov-report=term-missing
+.venv/bin/python -m pytest tests/ --cov=agentwiki --cov-report=term-missing
 
 # Single test file
-pytest tests/test_graph_full.py -v
+.venv/bin/python -m pytest tests/test_graph_full.py -v
 
 # Single test
-pytest tests/test_lint.py::test_behavioral_link_suggestion -v
+.venv/bin/python -m pytest tests/test_lint.py::test_behavioral_link_suggestion -v
 ```
 
-Tests use `AGENTWIKI_DIR` env var for isolation — no tests write to `~/.agentwiki/`. Each test that touches storage uses a `tmp_path` fixture and monkeypatches `AGENTWIKI_DIR`.
+All 354 tests should pass.
+
+Tests use `AGENTWIKI_DIR` env var for isolation — no tests write to `~/.nativeagents/plugins/agentwiki/`. Each test that touches storage uses a `tmp_path` fixture and monkeypatches `AGENTWIKI_DIR`.
 
 ## Project Structure
 
@@ -67,10 +73,10 @@ src/agentwiki/
 
 ## Code Conventions
 
-- Python 3.11+ features are fine (e.g., `str.removeprefix`)
-- No type annotations required, but add them if you're touching a file anyway
+- Python 3.11+, type-annotated public APIs — add `-> ReturnType` annotations on any function you touch
+- `ruff check src/ tests/` and `ruff format --check src/ tests/` must pass before submitting
 - SQLite connections use `get_db(path)` from `storage.py` — never open SQLite directly
-- Use `AGENTWIKI_DIR` env var in tests; never hardcode `~/.agentwiki/`
+- Use `AGENTWIKI_DIR` env var in tests; never hardcode `~/.nativeagents/plugins/agentwiki/`
 - The spool uses atomic file renames — never write job files in-place in `pending/`
 - Worker prompts live in `templates/<name>/worker-prompts/` — prefer editing those over hardcoding strings in `worker.py`
 
@@ -159,15 +165,18 @@ Do NOT rely on `AGENTWIKI_DIR` env var — it's a module-level constant evaluate
 1. Fork the repository
 2. Create a branch: `git checkout -b feature/my-feature`
 3. Make your changes and add tests
-4. Run `pytest` — all tests must pass
+4. Run `.venv/bin/python -m pytest tests/ -v` — all tests must pass
 5. Push and open a pull request
 
 ### PR Checklist
 
-- [ ] Tests pass (`pytest`)
+- [ ] Tests pass (`.venv/bin/python -m pytest tests/`)
+- [ ] Ruff clean (`ruff check src/ tests/ && ruff format --check src/ tests/`)
+- [ ] Type-check passes (`mypy --strict src/agentwiki`)
+- [ ] Coverage ≥68% enforced (`--cov-fail-under=68` in `pyproject.toml`)
 - [ ] New functionality has test coverage
 - [ ] No new SQLite direct opens (use `get_db`)
-- [ ] No hardcoded `~/.agentwiki/` paths in tests
+- [ ] No hardcoded `~/.nativeagents/plugins/agentwiki/` paths in tests
 - [ ] SPEC.md updated if adding/changing a feature
 
 ## Reporting Bugs
@@ -177,7 +186,7 @@ Open an issue with:
 - AgentWiki version (`pip show agentwiki-cc`)
 - Steps to reproduce
 - Expected vs. actual behavior
-- Contents of `~/.agentwiki/` if relevant (minus any wiki pages with sensitive content)
+- Contents of `~/.nativeagents/plugins/agentwiki/` if relevant (minus any wiki pages with sensitive content)
 
 ## License
 

@@ -11,7 +11,7 @@
 AgentWiki-CC is a local tool — it runs entirely on your machine and does not
 transmit wiki data to external servers. Relevant security concerns include:
 
-- **Local file access**: The worker reads/writes files under `~/.agentwiki/`
+- **Local file access**: The worker reads/writes files under `~/.nativeagents/plugins/agentwiki/`
 - **Shell injection**: Worker prompts are passed to `claude --print`; improper
   template variable handling could allow injection if wiki names contain shell
   metacharacters
@@ -32,7 +32,7 @@ within 14 days for confirmed vulnerabilities.
 
 ## Security Best Practices for Users
 
-- Keep `~/.agentwiki/` permissions restricted (`chmod 700 ~/.agentwiki`)
+- Keep `~/.nativeagents/plugins/agentwiki/` permissions restricted (`chmod 700 ~/.nativeagents/plugins/agentwiki`)
 - Do not add untrusted source directories to your wiki sources
 - Review worker-prompt templates before using custom templates from third parties
 - Use `agentwiki doctor` regularly to check your installation health
