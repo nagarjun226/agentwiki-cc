@@ -1,6 +1,6 @@
 """agentwiki init — interactive setup for a new wiki.
 
-Creates ~/.agentwiki/ structure, copies template, registers hooks, queues ingest.
+Creates ~/.nativeagents/plugins/agentwiki/ structure, copies template, registers hooks, queues ingest.
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import click
 
@@ -212,7 +213,7 @@ def run_init(
 
 
 def _create_agentwiki_dir() -> None:
-    """Create ~/.agentwiki/ and initialize internal git if first time."""
+    """Create ~/.nativeagents/plugins/agentwiki/ and initialize internal git if first time."""
     AGENTWIKI_DIR.mkdir(parents=True, exist_ok=True)
     get_spool_dir().mkdir(exist_ok=True)
     get_graph_dir().mkdir(exist_ok=True)
@@ -241,7 +242,7 @@ def _create_agentwiki_dir() -> None:
                 str(AGENTWIKI_DIR),
                 "commit",
                 "-m",
-                "init: create ~/.agentwiki/",
+                "init: create ~/.nativeagents/plugins/agentwiki/",
                 "--author",
                 "AgentWiki <agentwiki@local>",
             ],
@@ -261,7 +262,7 @@ def _create_agentwiki_dir() -> None:
 
 
 def _create_wiki_dir(name: str, wiki_type: str, template_version: str) -> Path:
-    """Copy the selected template into ~/.agentwiki/wikis/<name>/."""
+    """Copy the selected template into ~/.nativeagents/plugins/agentwiki/wikis/<name>/."""
     wiki_dir = get_wiki_dir(name)
     wiki_dir.mkdir(parents=True, exist_ok=True)
 
@@ -324,10 +325,10 @@ def _register_hooks() -> None:
     hook_cmd_ctx = f"{hook_script} context"
     hook_cmd_stop = f"{hook_script} session-end $SESSION_ID"
 
-    def _entry(cmd: str) -> dict:
+    def _entry(cmd: str) -> dict[str, Any]:
         return {"hooks": [{"type": "command", "command": cmd, "timeout": 5000}]}
 
-    def _has_cmd(entries: list, cmd: str) -> bool:
+    def _has_cmd(entries: list[Any], cmd: str) -> bool:
         for e in entries:
             if not isinstance(e, dict):
                 continue

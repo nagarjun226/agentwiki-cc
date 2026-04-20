@@ -1,18 +1,19 @@
 """Configuration management for AgentWiki-CC.
 
-Reads/writes ~/.agentwiki/config.yaml.
+Reads/writes ~/.nativeagents/plugins/agentwiki/config.yaml.
 """
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
+from nativeagents_sdk.paths import deprecated_env_path, plugin_dir
 
-AGENTWIKI_DIR = Path(os.environ.get("AGENTWIKI_DIR", "~/.agentwiki")).expanduser()
+# Legacy AGENTWIKI_DIR honoured until SDK v0.3.0; then dropped.
+AGENTWIKI_DIR = deprecated_env_path("AGENTWIKI_DIR", default=plugin_dir("agentwiki"))
 CONFIG_PATH = AGENTWIKI_DIR / "config.yaml"
 
 

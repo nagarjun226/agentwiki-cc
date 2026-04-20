@@ -11,9 +11,13 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import click
 from rich.console import Console
+
+if TYPE_CHECKING:
+    from .frontmatter import PageMeta
 
 from .config import (
     AGENTWIKI_DIR,
@@ -74,72 +78,65 @@ def hooks() -> None:
 
 @hooks.command(name="install")
 def hooks_install() -> None:
-    """Install AgentWiki hooks into Claude Code settings.json.
+    """Install AgentWiki hooks into Claude Code settings.json via SDK.
 
     Adds SessionStart (context injection) and Stop (session recording)
     hooks to ~/.claude/settings.json. Safe to run multiple times.
     """
-    from .init_cmd import _create_agentwiki_dir, _install_skills, _register_hooks
+    import sys
+    from pathlib import Path as _Path
+
+    from nativeagents_sdk.install import register_plugin, write_decision_shim
+    from nativeagents_sdk.plugin import load_plugin_manifest
+
+    from .init_cmd import _create_agentwiki_dir, _install_skills
 
     _create_agentwiki_dir()
-    _register_hooks()
     _install_skills()
-    config = load_config()
-    config.hooks_registered = True
-    save_config(config)
+
+    plugin_root = _Path(__file__).parent.parent.parent
+    toml_path = plugin_root / "plugin.toml"
+    if not toml_path.exists():
+        click.echo("Error: plugin.toml not found", err=True)
+        raise SystemExit(1)
+
+    manifest = load_plugin_manifest(toml_path)
+    from .config import AGENTWIKI_DIR as _wiki_dir
+
+    stable_hook = _wiki_dir / "bin" / "agentwiki-hook.sh"
+    shim_path = write_decision_shim(
+        plugin_name=manifest.name,
+        python_executable=sys.executable,
+        module="agentwiki.hook",
+        dest=stable_hook,
+    )
+    register_plugin(manifest, shim_path)
+
+    cfg = load_config()
+    cfg.hooks_registered = True
+    save_config(cfg)
+
     click.echo("✓ Hooks installed:")
-    click.echo("  SessionStart → agentwiki context  (injects wiki pages)")
-    click.echo("  Stop         → agentwiki session-end  (records session for graph)")
+    click.echo("  SessionStart → agentwiki hook  (injects wiki pages)")
+    click.echo("  Stop         → agentwiki hook  (records session for graph)")
     click.echo("  Skills       → ~/.claude/commands/wiki-*.md")
+    click.echo(f"  Hook script  → {shim_path}")
     click.echo("")
     click.echo("Restart Claude Code to activate.")
 
 
 @hooks.command(name="uninstall")
 def hooks_uninstall() -> None:
-    """Remove AgentWiki hooks from Claude Code settings.json."""
-    from .init_cmd import CLAUDE_SETTINGS_PATHS
+    """Remove AgentWiki hooks from Claude Code settings.json via SDK."""
+    from nativeagents_sdk.install import unregister_plugin
 
-    # Match on the hook script filename — handles both old tilde and new expanded paths
-    hook_script_name = "agentwiki-hook.sh"
+    unregister_plugin("agentwiki")
 
-    removed = False
-    for settings_path in CLAUDE_SETTINGS_PATHS:
-        if not settings_path.exists():
-            continue
-        try:
-            import json as _json
-
-            data = _json.loads(settings_path.read_text())
-        except Exception:
-            continue
-        hooks_data = data.get("hooks", {})
-
-        def _entry_matches(entry: dict) -> bool:
-            # New nested schema: {"hooks": [{"type":..., "command":...}, ...]}
-            for h in entry.get("hooks", []) or []:
-                if isinstance(h, dict) and hook_script_name in h.get("command", ""):
-                    return True
-            # Legacy flat schema: {"command":..., "timeout":...}
-            return hook_script_name in entry.get("command", "")
-
-        for hook_key in ("SessionStart", "Stop"):
-            before = hooks_data.get(hook_key, [])
-            after = [h for h in before if not (isinstance(h, dict) and _entry_matches(h))]
-            if len(after) < len(before):
-                hooks_data[hook_key] = after
-                removed = True
-        data["hooks"] = hooks_data
-        settings_path.write_text(_json.dumps(data, indent=2))
-
-    if removed:
-        config = load_config()
-        config.hooks_registered = False
-        save_config(config)
-        click.echo("✓ AgentWiki hooks removed from settings.json.")
-        click.echo("  Restart Claude Code to deactivate.")
-    else:
-        click.echo("No AgentWiki hooks found in settings.json.")
+    cfg = load_config()
+    cfg.hooks_registered = False
+    save_config(cfg)
+    click.echo("✓ AgentWiki hooks removed.")
+    click.echo("  Restart Claude Code to deactivate.")
 
 
 @main.command()
@@ -321,7 +318,7 @@ def list_cmd(page_type: str | None, wiki: str | None, as_json: bool) -> None:
         return
 
     # Group by type
-    by_type: dict[str, list[dict]] = {}
+    by_type: dict[str, list[dict[str, Any]]] = {}
     for p in pages:
         by_type.setdefault(p["type"], []).append(p)
 
@@ -1397,7 +1394,7 @@ def worker_log(tail: int) -> None:
 def worker_dead_letters(show_item: str | None, clear: bool) -> None:
     """Inspect failed spool jobs in the dead-letter queue.
 
-    Failed jobs land in ~/.agentwiki/spool/dead-letter/ with a .json payload.
+    Failed jobs land in ~/.nativeagents/plugins/agentwiki/spool/dead-letter/ with a .json payload.
     Use --show <filename> to read the full payload, or --clear to purge all.
     """
     dead_letter_dir = get_spool_dir() / "dead-letter"
@@ -1446,7 +1443,7 @@ def doctor(as_json: bool) -> None:
     """Verify installation health: SQLite, git, hooks, permissions."""
     checks = []
 
-    # Check ~/.agentwiki/ exists
+    # Check ~/.nativeagents/plugins/agentwiki/ exists
     checks.append(
         {
             "check": "agentwiki_dir",
@@ -1525,7 +1522,7 @@ def doctor(as_json: bool) -> None:
                 session_start_hooks = sdata.get("hooks", {}).get("SessionStart", [])
                 stop_hooks = sdata.get("hooks", {}).get("Stop", [])
 
-                def _has_agentwiki(entries: list) -> bool:
+                def _has_agentwiki(entries: list[Any]) -> bool:
                     for e in entries:
                         if not isinstance(e, dict):
                             continue
@@ -1636,8 +1633,8 @@ def log_cmd(wiki: str | None, tail: int) -> None:
 
 @main.command(name="git")
 @click.argument("args", nargs=-1)
-def git_cmd(args: tuple) -> None:
-    """Run git commands against the internal ~/.agentwiki/ repo."""
+def git_cmd(args: tuple[str, ...]) -> None:
+    """Run git commands against the internal ~/.nativeagents/plugins/agentwiki/ repo."""
     cmd = ["git", "-C", str(AGENTWIKI_DIR)] + list(args)
     result = subprocess.run(cmd)
     sys.exit(result.returncode)
@@ -1665,7 +1662,7 @@ def _safe_page_file(pages_dir: Path, page_path: str) -> Path:
     return page_file
 
 
-def _parse_or_fail(content: str):
+def _parse_or_fail(content: str) -> tuple[PageMeta, str]:
     """Parse page content or sys.exit(1) with a helpful message."""
     from .frontmatter import parse_page
 

@@ -24,6 +24,7 @@ if sys.platform == "win32":
     )
 
 import fcntl  # noqa: E402 — POSIX only, imported after platform check
+from typing import Any
 
 from .config import (
     AGENTWIKI_DIR,
@@ -120,7 +121,7 @@ def _drain_spool(config: Config) -> None:
             dead_letter_spool(path, str(e))
 
 
-def _process_item(config: Config, operation: str, wiki_name: str, payload: dict) -> None:
+def _process_item(config: Config, operation: str, wiki_name: str, payload: dict[str, Any]) -> None:
     """Dispatch a single work item to the appropriate handler."""
     if operation == "ingest-initial":
         _op_ingest_initial(config, wiki_name, payload)
@@ -168,7 +169,7 @@ def _validate_prompt_vars(template: str, required_vars: list[str], prompt_path: 
 # ---------------------------------------------------------------------------
 
 
-def _op_ingest_initial(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_ingest_initial(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Run initial ingest for a wiki using Claude Code headless."""
     wiki_dir = get_wiki_dir(wiki_name)
     prompt_path = wiki_dir / "worker-prompts" / "ingest-initial.md"
@@ -219,7 +220,7 @@ def _op_ingest_initial(config: Config, wiki_name: str, payload: dict) -> None:
             _save_config(reloaded)
 
 
-def _op_ingest_source(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_ingest_source(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Ingest a single new source file."""
     wiki_dir = get_wiki_dir(wiki_name)
     prompt_path = wiki_dir / "worker-prompts" / "ingest-source.md"
@@ -242,7 +243,7 @@ def _op_ingest_source(config: Config, wiki_name: str, payload: dict) -> None:
     _git_commit(f"[{wiki_name}] ingest: new source {Path(file_path).name}")
 
 
-def _op_ingest_session(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_ingest_session(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Extract learnings from a session transcript.
 
     The behavioral graph update runs unconditionally (it reads access events from
@@ -290,7 +291,7 @@ def _op_ingest_session(config: Config, wiki_name: str, payload: dict) -> None:
     log_event(wiki_name, "ingest-session", f"Session: {session_id}")
 
 
-def _op_update_stale(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_update_stale(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Update a stale wiki page from changed source files."""
     from .scan import mark_page_current
 
@@ -324,7 +325,7 @@ def _op_update_stale(config: Config, wiki_name: str, payload: dict) -> None:
     _git_commit(f"[{wiki_name}] update: {page}")
 
 
-def _op_source_scan(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_source_scan(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Hourly source scan: detect changed files, mark pages stale, queue update-stale."""
     from .config import load_config, save_config
     from .scan import (
@@ -380,7 +381,7 @@ def _op_source_scan(config: Config, wiki_name: str, payload: dict) -> None:
     logger.info(f"Source scan for {wiki_name}: {summary}")
 
 
-def _op_lint(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_lint(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Run lint checks on the wiki (pure Python, no LLM needed for basic rules)."""
     from .lint import format_lint_report, run_lint
 
@@ -390,7 +391,7 @@ def _op_lint(config: Config, wiki_name: str, payload: dict) -> None:
     _git_commit(f"[{wiki_name}] lint: nightly scan")
 
 
-def _op_decay(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_decay(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Apply time decay to behavioral graph weights (pure Python, no LLM)."""
     from .graph import apply_decay
 
@@ -399,7 +400,7 @@ def _op_decay(config: Config, wiki_name: str, payload: dict) -> None:
     _git_commit("[graph] decay: nightly weight decay")
 
 
-def _op_context_inject_log(config: Config, wiki_name: str, payload: dict) -> None:
+def _op_context_inject_log(config: Config, wiki_name: str, payload: dict[str, Any]) -> None:
     """Backfill access_events for context-injected pages (spooled by hook)."""
     pages_injected = payload.get("pages_injected", [])
     session_id = payload.get("session_id", "unknown")
@@ -519,7 +520,7 @@ def _ensure_git_repo() -> None:
 
 
 def _git_commit(message: str) -> None:
-    """Commit all changes in ~/.agentwiki/ to internal git. Best-effort."""
+    """Commit all changes in ~/.nativeagents/plugins/agentwiki/ to internal git. Best-effort."""
     try:
         subprocess.run(
             ["git", "-C", str(AGENTWIKI_DIR), "add", "-A"], capture_output=True, timeout=10
