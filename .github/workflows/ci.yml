@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install nativeagents-sdk (not yet on PyPI)
+        run: pip install git+https://github.com/nativeagents/nativeagents-sdk-py.git@main
+
       - name: Install dependencies
         run: pip install -e ".[dev]"
 
@@ -32,7 +35,7 @@ jobs:
 
       - name: Report test count
         run: |
-          pytest tests/ --co -q 2>/dev/null | tail -1
+          pytest tests/ --co -q --no-cov 2>/dev/null | tail -1
 
   lint:
     name: Lint & type check
@@ -45,8 +48,11 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install nativeagents-sdk (not yet on PyPI)
+        run: pip install git+https://github.com/nativeagents/nativeagents-sdk-py.git@main
+
       - name: Install dependencies
-        run: pip install -e ".[dev]" ruff mypy
+        run: pip install -e ".[dev]"
 
       - name: Ruff (lint)
         run: ruff check src/ tests/
@@ -54,8 +60,8 @@ jobs:
       - name: Ruff (format check)
         run: ruff format --check src/ tests/
 
-      - name: Mypy (type check)
-        run: mypy src/agentwiki/ --ignore-missing-imports
+      - name: Type check (mypy --strict)
+        run: mypy --strict src/agentwiki
 
   package:
     name: Package integrity
@@ -67,6 +73,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Install nativeagents-sdk (not yet on PyPI)
+        run: pip install git+https://github.com/nativeagents/nativeagents-sdk-py.git@main
 
       - name: Install dependencies
         run: pip install -e ".[dev]" build twine

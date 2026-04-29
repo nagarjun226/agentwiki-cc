@@ -1,9 +1,10 @@
 # AgentWiki-CC
 
 [![CI](https://github.com/nativeagents/agentwiki-cc/actions/workflows/ci.yml/badge.svg)](https://github.com/nativeagents/agentwiki-cc/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/agentwiki-cc)](https://pypi.org/project/agentwiki-cc/)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-354%20passing-brightgreen)](tests/)
+[![NativeAgents SDK](https://img.shields.io/badge/nativeagents--sdk-0.2.0-blueviolet)](https://github.com/nativeagents/nativeagents-sdk-py)
 
 **Persistent, compounding knowledge for Claude Code agents.**
 
@@ -26,10 +27,9 @@ Inspired by [Andrej Karpathy's LLM OS wiki pattern](https://karpathy.ai).
 
 ## Quick Start
 
-```bash
-# Install
-pip install agentwiki-cc
+> **Note**: Not yet on PyPI — install from source (see [Installation](#installation) below).
 
+```bash
 # Initialize a wiki for your project (interactive — picks template, registers hooks)
 cd /path/to/your/project
 agentwiki init
@@ -52,14 +52,19 @@ agentwiki doctor
 
 **Requirements**: Python 3.11+, Claude Code CLI (`claude`), macOS or Linux (uses POSIX file locking — Windows is not supported)
 
+> **PyPI**: Not yet published. Install from source:
+
 ```bash
-pip install agentwiki-cc
+git clone https://github.com/nativeagents/agentwiki-cc
+cd agentwiki-cc
+bash setup.sh          # installs package, registers hooks, runs health check
 ```
+
+`setup.sh` handles everything: venv creation, SDK install, hook registration, and PATH setup. Pass `--non-interactive` to skip the interview and create blank wiki files.
 
 > **macOS note**: macOS ships Python 3.13 as an externally-managed install that blocks `pip`. Use [pyenv](https://github.com/pyenv/pyenv) to manage a standalone Python 3.11:
 > ```bash
-> pyenv install 3.11.0 && pyenv global 3.11.0
-> pip install agentwiki-cc
+> pyenv install 3.11.0 && pyenv local 3.11.0
 > ```
 
 For development:
@@ -67,8 +72,10 @@ For development:
 ```bash
 git clone https://github.com/nativeagents/agentwiki-cc
 cd agentwiki-cc
-pip install -e ".[dev]"
-pytest tests/   # 354 tests passing
+uv venv .venv && source .venv/bin/activate
+uv pip install -e ../nativeagents-sdk-py  # not yet on PyPI
+uv pip install -e ".[dev]"
+.venv/bin/python -m pytest tests/   # 354 tests passing
 ```
 
 ---
@@ -86,7 +93,7 @@ Session Start/Stop
       │
       ▼
  Spool Directory            ← atomic job queue (rename → drain)
- ~/.agentwiki/spool/
+ ~/.nativeagents/plugins/agentwiki/spool/
       │
       ▼
  Background Worker          ← Claude Code headless, processes jobs
@@ -94,7 +101,7 @@ Session Start/Stop
       │
       ▼
  Wiki Storage               ← SQLite + markdown pages + git history
- ~/.agentwiki/<wiki>/
+ ~/.nativeagents/plugins/agentwiki/<wiki>/
 ```
 
 1. **Session Start**: The hook reads `weights.json`, selects high-scoring pages, injects them into context
@@ -210,16 +217,16 @@ All commands accept `--help` for detailed usage.
 
 | Command | Description |
 |---------|-------------|
-| `agentwiki git <args...>` | Run git commands against the internal `~/.agentwiki/` repo |
+| `agentwiki git <args...>` | Run git commands against the internal `~/.nativeagents/plugins/agentwiki/` repo |
 
 ---
 
 ## Configuration
 
-AgentWiki stores everything under `~/.agentwiki/`:
+AgentWiki stores everything under `~/.nativeagents/plugins/agentwiki/`:
 
 ```
-~/.agentwiki/
+~/.nativeagents/plugins/agentwiki/
 ├── config.yaml                   # Global config
 ├── wikis/
 │   └── <wiki-name>/
@@ -241,7 +248,7 @@ AgentWiki stores everything under `~/.agentwiki/`:
     └── worker.lock               # Prevents concurrent runs
 ```
 
-`~/.agentwiki/config.yaml` (set by `agentwiki init`, edit manually if needed):
+`~/.nativeagents/plugins/agentwiki/config.yaml` (set by `agentwiki init`, edit manually if needed):
 
 ```yaml
 version: '0.1'
@@ -359,7 +366,7 @@ Weights decay with a configurable half-life (default 30 days) so stale knowledge
 
 1. Check that the worker has run: `agentwiki worker status`
 2. If the queue is non-empty, start the worker: `agentwiki worker run`
-3. Check `weights.json` exists: `ls ~/.agentwiki/graph/weights.json`
+3. Check `weights.json` exists: `ls ~/.nativeagents/plugins/agentwiki/graph/weights.json`
 4. Run `agentwiki doctor` to diagnose configuration issues
 
 ### Hooks are not firing on session start/stop
@@ -373,7 +380,7 @@ Weights decay with a configurable half-life (default 30 days) so stale knowledge
 
 1. Check the queue depth: `agentwiki worker status`
 2. Inspect the worker log: `agentwiki worker log`
-3. Check for dead-letter jobs: `ls ~/.agentwiki/spool/dead-letter/`
+3. Check for dead-letter jobs: `ls ~/.nativeagents/plugins/agentwiki/spool/dead-letter/`
 4. Dead-letter files contain the raw job payload and error context
 5. Ensure `claude` CLI is installed and in PATH: `which claude`
 
@@ -419,7 +426,7 @@ pytest
 # Run with coverage
 pytest --cov=agentwiki --cov-report=term-missing
 
-# Test isolation: AGENTWIKI_DIR env var overrides ~/.agentwiki/
+# Test isolation: AGENTWIKI_DIR env var overrides ~/.nativeagents/plugins/agentwiki/
 AGENTWIKI_DIR=/tmp/test-wiki pytest
 ```
 

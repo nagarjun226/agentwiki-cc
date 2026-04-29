@@ -68,7 +68,7 @@ def _load_weights() -> dict[str, Any] | None:
     return data
 
 
-def _task_relevance(page_data: dict, branch: str) -> float:
+def _task_relevance(page_data: dict[str, Any], branch: str) -> float:
     """Jaccard similarity between page tags/title tokens and branch tokens.
 
     Branch "fix/drain-deadlock" → tokens {"fix", "drain", "deadlock"}
@@ -114,7 +114,7 @@ def _get_recent_pages(wiki_weights: dict[str, Any]) -> list[str]:
 def _format_cold_start(wiki_name: str, page_count: int, token_budget: int) -> str:
     """Format context block in cold-start (no weights) mode."""
     pages = list_pages(wiki_name)
-    by_type: dict[str, list[dict]] = {}
+    by_type: dict[str, list[dict[str, Any]]] = {}
     for p in pages:
         by_type.setdefault(p["type"], []).append(p)
 

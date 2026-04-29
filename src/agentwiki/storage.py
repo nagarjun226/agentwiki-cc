@@ -11,6 +11,7 @@ import json
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .config import AGENTWIKI_DIR
 
@@ -188,7 +189,7 @@ def get_access_event_count(conn: sqlite3.Connection, wiki_name: str | None = Non
         ).fetchone()
     else:
         row = conn.execute("SELECT COUNT(*) FROM access_events").fetchone()
-    return row[0]
+    return int(row[0])
 
 
 def upsert_fts(
@@ -217,7 +218,7 @@ def search_fts(
     query: str,
     wiki_name: str | None = None,
     limit: int = 10,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Full-text search. Returns list of {wiki_name, page_path, title, rank}.
 
     Returns empty list (not an exception) for invalid FTS5 query syntax so
@@ -307,7 +308,7 @@ def upsert_node_weight(
     conn.commit()
 
 
-def get_node_weights(conn: sqlite3.Connection, wiki_name: str) -> list[dict]:
+def get_node_weights(conn: sqlite3.Connection, wiki_name: str) -> list[dict[str, Any]]:
     """Return all node weights for a wiki, sorted by composite weight desc."""
     rows = conn.execute(
         """SELECT page, structural_weight, access_weight, recency_weight,

@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -103,7 +104,13 @@ def record_session_graph(
 
 
 def _upsert_co_access(
-    db, wiki_a: str, page_a: str, wiki_b: str, page_b: str, raw_increment: float, now_iso: str
+    db: sqlite3.Connection,
+    wiki_a: str,
+    page_a: str,
+    wiki_b: str,
+    page_b: str,
+    raw_increment: float,
+    now_iso: str,
 ) -> None:
     # Keep canonical order: (min_wiki, min_page) as primary
     if (wiki_a, page_a) > (wiki_b, page_b):
@@ -120,7 +127,7 @@ def _upsert_co_access(
 
 
 def _upsert_sequential(
-    db,
+    db: sqlite3.Connection,
     from_wiki: str,
     from_page: str,
     to_wiki: str,
@@ -140,7 +147,12 @@ def _upsert_sequential(
 
 
 def _upsert_paths(
-    db, wiki_name: str, pages: list[str], raw_increment: float, now_iso: str, task_hint: str | None
+    db: sqlite3.Connection,
+    wiki_name: str,
+    pages: list[str],
+    raw_increment: float,
+    now_iso: str,
+    task_hint: str | None,
 ) -> None:
     """Insert/update path entries for all sub-paths of length 2–6."""
     n = len(pages)
@@ -432,7 +444,7 @@ def _generate_weights_json() -> None:
         pages_dir = get_wiki_dir(wiki_name) / "pages"
 
         # Read pinned and status from frontmatter for each page
-        page_meta: dict[str, dict] = {}
+        page_meta: dict[str, dict[str, Any]] = {}
         try:
             for p in list_pages(wiki_name):
                 page_file = pages_dir / p["path"]
@@ -543,7 +555,7 @@ def _generate_weights_json() -> None:
 def path_proximity(
     candidate: str,
     recent_pages: list[str],
-    co_edges: list[dict],
+    co_edges: list[dict[str, Any]],
 ) -> float:
     """co_access weight between candidate and any of the recent pages.
 
@@ -553,7 +565,7 @@ def path_proximity(
     if not recent_pages or not co_edges:
         return 0.0
     # Build lookup: (a, b) → weight (edges are stored in canonical order)
-    edge_map: dict[frozenset, float] = {}
+    edge_map: dict[frozenset[str], float] = {}
     for e in co_edges:
         edge_map[frozenset({e["a"], e["b"]})] = e["w"]
 

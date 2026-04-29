@@ -1,24 +1,19 @@
 ## Summary
 
-<!-- What does this PR do? One paragraph. -->
+Brief description of the change and why it's needed.
 
-## Type of change
+## Changes
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor / cleanup
-- [ ] Documentation
-- [ ] CI / tooling
+- 
 
-## Checklist
+## Test plan
 
-- [ ] Tests added or updated (run `pytest tests/ -q`)
-- [ ] Ruff passes (`ruff check src/ tests/`)
-- [ ] CHANGELOG.md updated under `[Unreleased]`
-- [ ] README updated if CLI commands or config fields changed
-- [ ] SPEC.md updated if behaviour changed
-- [ ] `agentwiki --version` returns correct version
+- [ ] All tests pass (`python -m pytest tests/ -v`)
+- [ ] `ruff check src/ tests/` passes clean
+- [ ] `ruff format --check src/ tests/` passes clean
+- [ ] New tests added for new functionality (if applicable)
+- [ ] CHANGELOG.md updated
 
 ## Related issues
 
-<!-- Closes #xxx -->
+Closes #

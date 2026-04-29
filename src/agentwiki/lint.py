@@ -59,7 +59,7 @@ def run_lint(wiki_name: str, config: Config | None = None) -> list[dict[str, Any
     return issues
 
 
-def _load_rules(path: Path) -> dict:
+def _load_rules(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
     try:
@@ -69,7 +69,9 @@ def _load_rules(path: Path) -> dict:
         return {}
 
 
-def _check_missing_overview(pages: list[dict], rules: dict) -> list[dict]:
+def _check_missing_overview(
+    pages: list[dict[str, Any]], rules: dict[str, Any]
+) -> list[dict[str, Any]]:
     # Skip on empty or near-empty wikis — the worker hasn't had a chance to
     # create an overview yet.
     min_pages = rules.get("missing_overview", {}).get("min_pages_threshold", 3)
@@ -87,7 +89,9 @@ def _check_missing_overview(pages: list[dict], rules: dict) -> list[dict]:
     return []
 
 
-def _check_staleness(pages: list[dict], pages_dir: Path, rules: dict) -> list[dict]:
+def _check_staleness(
+    pages: list[dict[str, Any]], pages_dir: Path, rules: dict[str, Any]
+) -> list[dict[str, Any]]:
     """Flag pages with status: stale OR where source files are newer than last_source_change."""
     issues = []
     sev = rules.get("staleness", {}).get("severity", "warning")
@@ -146,7 +150,9 @@ def _is_stale_by_mtime_check(meta: PageMeta) -> bool:
     return False
 
 
-def _check_dead_links(pages: list[dict], pages_dir: Path, rules: dict) -> list[dict]:
+def _check_dead_links(
+    pages: list[dict[str, Any]], pages_dir: Path, rules: dict[str, Any]
+) -> list[dict[str, Any]]:
     issues = []
     page_set = {p["path"] for p in pages}
     sev = rules.get("dead_links", {}).get("severity", "error")
@@ -174,7 +180,9 @@ def _check_dead_links(pages: list[dict], pages_dir: Path, rules: dict) -> list[d
     return issues
 
 
-def _check_thin_pages(pages: list[dict], pages_dir: Path, rules: dict) -> list[dict]:
+def _check_thin_pages(
+    pages: list[dict[str, Any]], pages_dir: Path, rules: dict[str, Any]
+) -> list[dict[str, Any]]:
     min_words = rules.get("thin_pages", {}).get("min_words", 100)
     sev = rules.get("thin_pages", {}).get("severity", "info")
     issues = []
@@ -199,7 +207,9 @@ def _check_thin_pages(pages: list[dict], pages_dir: Path, rules: dict) -> list[d
     return issues
 
 
-def _check_orphans(pages: list[dict], pages_dir: Path, rules: dict) -> list[dict]:
+def _check_orphans(
+    pages: list[dict[str, Any]], pages_dir: Path, rules: dict[str, Any]
+) -> list[dict[str, Any]]:
     """Flag pages with no inbound links from other pages."""
     sev = rules.get("orphans", {}).get("severity", "info")
 
@@ -239,11 +249,11 @@ def _check_orphans(pages: list[dict], pages_dir: Path, rules: dict) -> list[dict
 
 def _check_coverage_gaps(
     wiki_name: str,
-    pages: list[dict],
+    pages: list[dict[str, Any]],
     pages_dir: Path,
     config: Config,
-    rules: dict,
-) -> list[dict]:
+    rules: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Flag source files with no corresponding wiki page.
 
     Uses source directories from config, skips files < min_file_size lines.
@@ -308,10 +318,10 @@ def _check_coverage_gaps(
 
 def _check_high_weight_stale(
     wiki_name: str,
-    pages: list[dict],
+    pages: list[dict[str, Any]],
     pages_dir: Path,
-    rules: dict,
-) -> list[dict]:
+    rules: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Flag stale pages with high composite_weight — priority fix."""
     from .storage import get_db
 
@@ -348,10 +358,10 @@ def _check_high_weight_stale(
 
 def _check_behavioral_links(
     wiki_name: str,
-    pages: list[dict],
+    pages: list[dict[str, Any]],
     pages_dir: Path,
-    rules: dict,
-) -> list[dict]:
+    rules: dict[str, Any],
+) -> list[dict[str, Any]]:
     """Suggest backlinks for page pairs with high co-access weight but no structural link.
 
     If co_access_weight(A, B) > threshold AND neither A→B nor B→A exists in related,
@@ -412,7 +422,7 @@ def _check_behavioral_links(
     return issues
 
 
-def format_lint_report(issues: list[dict], wiki_name: str) -> str:
+def format_lint_report(issues: list[dict[str, Any]], wiki_name: str) -> str:
     """Format lint issues as a human-readable string (for log.md)."""
     if not issues:
         return "No issues found."

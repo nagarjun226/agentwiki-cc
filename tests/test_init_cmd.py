@@ -261,7 +261,7 @@ class TestRegisterHooks:
 
 class TestHooksUninstall:
     def test_uninstall_removes_hooks(self, agentwiki_env, tmp_path, monkeypatch):
-        """hooks uninstall must remove hooks regardless of path format."""
+        """hooks uninstall removes SDK-managed hook entries."""
         from click.testing import CliRunner
 
         from agentwiki.cli import main
@@ -269,22 +269,47 @@ class TestHooksUninstall:
 
         _create_agentwiki_dir()
 
+        # Patch SDK _settings_path so read/write goes to tmp_path
+        monkeypatch.setattr(
+            "nativeagents_sdk.install.register._settings_path",
+            lambda: tmp_path / "settings.json",
+        )
+
         settings_path = tmp_path / "settings.json"
         hook_script = str(agentwiki_env / "bin" / "agentwiki-hook.sh")
+        # Write SDK-style entries with nativeagents_plugin marker
         settings_path.write_text(
             json.dumps(
                 {
                     "hooks": {
-                        "SessionStart": [{"command": f"{hook_script} context"}],
-                        "Stop": [{"command": f"{hook_script} session-end $SESSION_ID"}],
+                        "SessionStart": [
+                            {
+                                "matcher": "*",
+                                "hooks": [
+                                    {
+                                        "type": "command",
+                                        "command": hook_script,
+                                        "nativeagents_plugin": "agentwiki",
+                                    }
+                                ],
+                            }
+                        ],
+                        "Stop": [
+                            {
+                                "matcher": "*",
+                                "hooks": [
+                                    {
+                                        "type": "command",
+                                        "command": hook_script,
+                                        "nativeagents_plugin": "agentwiki",
+                                    }
+                                ],
+                            }
+                        ],
                     }
                 }
             )
         )
-
-        import agentwiki.init_cmd as ic
-
-        monkeypatch.setattr(ic, "CLAUDE_SETTINGS_PATHS", [settings_path])
 
         # Patch load_config/save_config for CLI
         import agentwiki.cli as cli_mod
@@ -298,8 +323,9 @@ class TestHooksUninstall:
         assert result.exit_code == 0
 
         data = json.loads(settings_path.read_text())
-        assert data["hooks"]["SessionStart"] == []
-        assert data["hooks"]["Stop"] == []
+        # SDK unregister_plugin removes the groups — empty arrays pruned
+        assert data["hooks"].get("SessionStart", []) == []
+        assert data["hooks"].get("Stop", []) == []
 
 
 # ---------------------------------------------------------------------------

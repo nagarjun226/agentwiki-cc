@@ -1,21 +1,17 @@
 ---
 name: Feature request
-about: Propose a new feature or improvement
+about: Suggest an improvement or new capability for agentwiki-cc
 labels: enhancement
 ---
 
-## Problem / motivation
+**What problem does this solve?**
+A clear description of the problem or gap.
 
-<!-- What problem does this feature solve? What's the use case? -->
+**Proposed solution**
+What you'd like to see added or changed.
 
-## Proposed solution
+**Alternatives considered**
+Any alternative approaches you've thought about.
 
-<!-- Describe the feature you'd like. CLI commands, config fields, behavior changes? -->
-
-## Alternatives considered
-
-<!-- Have you considered any alternative approaches? -->
-
-## Additional context
-
-<!-- Any mockups, examples from similar tools, or related issues -->
+**Additional context**
+Any other context, mockups, or references.

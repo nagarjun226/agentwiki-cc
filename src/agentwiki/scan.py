@@ -15,6 +15,7 @@ import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from .config import Config, WikiConfig, WikiSource, get_pages_dir
 from .frontmatter import PageMeta, parse_page_file, render_page
@@ -357,7 +358,7 @@ class StalePage:
         self.page_path = page_path
         self.changed_files = changed_files
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {"page_path": self.page_path, "changed_files": self.changed_files}
 
 

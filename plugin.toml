@@ -1,0 +1,13 @@
+schema_version = 1
+
+[plugin]
+name             = "agentwiki"
+version          = "0.1.2"
+description      = "Agent-maintained wiki system for Claude Code — knowledge that compounds across sessions"
+license          = "MIT"
+authors          = ["NativeAgents <nag@nativeagents.net>"]
+min_sdk_version  = "0.2.0"
+hook_module      = "agentwiki.hook"
+cli_entry        = "agentwiki.cli:main"
+hooks            = ["SessionStart", "Stop"]
+owns_paths       = ["plugins/agentwiki"]

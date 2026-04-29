@@ -7,6 +7,7 @@ log.md: append-only activity log.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Any
 
 from .config import get_wiki_dir
 from .frontmatter import PageMeta, parse_page_file
@@ -92,7 +93,7 @@ def read_log_tail(wiki_name: str, n: int = 5) -> str:
     return "\n## [".join(tail)
 
 
-def list_pages(wiki_name: str, page_type: str | None = None) -> list[dict]:
+def list_pages(wiki_name: str, page_type: str | None = None) -> list[dict[str, Any]]:
     """List all pages in a wiki, optionally filtered by type.
 
     Returns list of {path, title, type, status, pinned}.
@@ -131,6 +132,6 @@ def get_page_count(wiki_name: str) -> int:
     return sum(1 for _ in pages_dir.rglob("*.md"))
 
 
-def find_stale_pages(wiki_name: str) -> list[dict]:
+def find_stale_pages(wiki_name: str) -> list[dict[str, Any]]:
     """Return pages with status=stale."""
     return [p for p in list_pages(wiki_name) if p["status"] == "stale"]

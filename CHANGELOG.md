@@ -7,6 +7,25 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Added
+- **`setup.sh`** — zero-friction installer. Handles venv creation, SDK install, hook registration, PATH setup, and CLI wrapper. `bash setup.sh --non-interactive` skips the wiki interview.
+- **`README.md` install section** — `bash setup.sh` is now the primary installation path.
+- **`Typing :: Typed` classifier** in `pyproject.toml`.
+- **`mypy>=1.8` and `ruff>=0.4`** added to `[project.optional-dependencies.dev]`.
+- **`mypy --strict` in CI** — lint job upgraded from `--ignore-missing-imports` to `--strict`; all 43 type errors resolved across `storage.py`, `index.py`, `init_cmd.py`, `scan.py`, `graph.py`, `lint.py`, `context.py`, `worker.py`, `cli.py`.
+
+### Fixed
+- **`publish.yml` version check** now reads version from `pyproject.toml` via `tomllib` instead of `import agentwiki` — fixes `ModuleNotFoundError` that occurred because the check ran before the package was installed.
+- **`_parse_or_fail()` return type** corrected to `tuple[PageMeta, str]` (was `tuple[dict, str]`). The wrong annotation caused mypy to flag 5 legitimate `.title`, `.page_type`, `.tags` accesses on the result as attribute errors. `TYPE_CHECKING` guard added for the `PageMeta` import.
+- **`storage.get_access_event_count()`** — added explicit `int()` cast on `row[0]` to avoid returning `Any` from an `int`-annotated function.
+- **Bare `dict`/`list`/`frozenset` generics** replaced with fully-parameterised forms (`dict[str, Any]`, `list[dict[str, Any]]`, `frozenset[str]`) across 9 source files.
+- **`graph.py` private helpers** (`_upsert_co_access`, `_upsert_sequential`, `_upsert_paths`) now have explicit `db: sqlite3.Connection` parameter instead of bare `db`.
+- **PyPI badge** removed from README (package not yet published).
+
+---
+
 ## [0.1.2] - 2026-04-16
 
 ### Fixed
@@ -151,4 +170,7 @@ agentwiki init
 - Co-access edge canonical ordering: `(min(a, b), max(a, b))` for consistent keys
 - `str.removeprefix()` used throughout (requires Python 3.9+)
 
+[Unreleased]: https://github.com/nativeagents/agentwiki-cc/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/nativeagents/agentwiki-cc/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/nativeagents/agentwiki-cc/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/nativeagents/agentwiki-cc/releases/tag/v0.1.0

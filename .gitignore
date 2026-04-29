@@ -56,7 +56,6 @@ coverage.xml
 
 # Local wiki data (not part of the repo itself)
 .agentwiki/
-~/.agentwiki/
 
 # Spool jobs (ephemeral)
 spool/

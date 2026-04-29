@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
-    { name = "AgentWiki-CC Contributors" },
+    { name = "NativeAgents", email = "nag@nativeagents.net" },
 ]
 keywords = ["claude", "claude-code", "wiki", "knowledge-base", "ai-tools", "llm", "agents", "behavioral-graph", "context-injection", "session-hooks"]
 classifiers = [
@@ -26,11 +26,13 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Utilities",
+    "Typing :: Typed",
 ]
 dependencies = [
     "click>=8.1",
     "pyyaml>=6.0",
     "rich>=13.0",
+    "nativeagents-sdk>=0.2.0",
 ]
 
 [project.urls]
@@ -47,6 +49,8 @@ dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "types-PyYAML>=6.0",
+    "mypy>=1.8",
+    "ruff>=0.4",
 ]
 
 [tool.setuptools.packages.find]
@@ -57,7 +61,15 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v"
+addopts = ["--tb=short", "--cov=agentwiki", "--cov-branch", "--cov-fail-under=68", "--cov-report=term-missing"]
+
+[tool.coverage.run]
+source = ["src/agentwiki"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
 
 [tool.ruff]
 line-length = 100
@@ -71,5 +83,9 @@ ignore = [
 
 [tool.mypy]
 python_version = "3.11"
-ignore_missing_imports = true
+strict = true
 no_error_summary = true
+
+[[tool.mypy.overrides]]
+module = ["yaml"]
+ignore_missing_imports = true
